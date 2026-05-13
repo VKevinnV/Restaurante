@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Auditoría{% endblock %}
+{% block page_title %}Auditoría del Sistema{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Últimas 100 acciones</span>
+    {% if usuario_actual.tiene_privilegio('backup') %}
+    <form method="POST" action="{{ url_for('backup') }}" style="display:inline;">
+      <button type="submit" class="btn btn-ghost btn-sm">💾 Crear Backup</button>
+    </form>
+    {% endif %}
+  </div>
+  {% if logs %}
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Usuario</th>
+        <th>Acción</th>
+        <th>Fecha y Hora</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in logs %}
+      <tr>
+        <td style="color:var(--muted);">{{ log.id }}</td>
+        <td>
+          <span class="badge">{{ log.usuario or '—' }}</span>
+        </td>
+        <td>{{ log.accion }}</td>
+        <td style="color:var(--muted);font-size:.82rem;">
+          {{ log.fecha.strftime('%d/%m/%Y %H:%M:%S') if log.fecha else '—' }}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">◷</div>
+    <p>No hay registros de auditoría aún.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

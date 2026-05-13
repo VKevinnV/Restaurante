@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Nuevo Usuario{% endblock %}
+{% block page_title %}Nuevo Usuario{% endblock %}
+{% block topbar_action %}
+  <a href="{{ url_for('usuarios') }}" class="btn btn-ghost">← Volver</a>
+{% endblock %}
+
+{% block content %}
+<div class="form-card">
+  <form method="POST">
+    <div class="form-group">
+      <label>Nombre de usuario</label>
+      <input type="text" name="username" placeholder="Ej: cajero2" required autofocus>
+    </div>
+    <div class="form-group">
+      <label>Contraseña</label>
+      <input type="password" name="password" placeholder="Mínimo 6 caracteres" required>
+    </div>
+    <div class="form-group">
+      <label>Rol</label>
+      <select name="rol_id" required>
+        <option value="">— Seleccionar rol —</option>
+        {% for rol in roles %}
+        <option value="{{ rol.id }}">
+          {% if rol.nombre == 'admin' %}Administrador — todos los permisos
+          {% elif rol.nombre == 'empleado' %}Empleado — ventas y clientes
+          {% else %}Visualizador — solo lectura{% endif %}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Empleado vinculado <span style="color:var(--muted);font-size:.75em;text-transform:none;">(opcional)</span></label>
+      <select name="empleado_id">
+        <option value="">— Sin vinculación —</option>
+        {% for e in empleados %}
+        <option value="{{ e.id }}">{{ e.nombre }} · {{ e.cargo }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:8px;">
+      <button type="submit" class="btn btn-gold">Crear Usuario</button>
+      <a href="{{ url_for('usuarios') }}" class="btn btn-ghost">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

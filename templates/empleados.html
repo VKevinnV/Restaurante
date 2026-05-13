@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Empleados{% endblock %}
+{% block page_title %}Empleados{% endblock %}
+{% block topbar_action %}
+  {% if es_admin %}
+  <a href="{{ url_for('nuevo_empleado') }}" class="btn btn-gold">+ Nuevo Empleado</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Personal Activo</span>
+    <span style="font-size:.82rem;color:var(--muted);">{{ empleados|length }} empleado(s)</span>
+  </div>
+  {% if empleados %}
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Nombre</th>
+        <th>Cargo</th>
+        {% if es_admin %}<th>Salario</th>{% endif %}
+        <th>Desde</th>
+        {% if es_admin %}<th>Acciones</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in empleados %}
+      <tr>
+        <td style="color:var(--muted);">{{ e.id }}</td>
+        <td><strong>{{ e.nombre }}</strong></td>
+        <td>
+          <span style="background:var(--primary-light);color:var(--primary);padding:3px 10px;border-radius:20px;font-size:.78rem;font-weight:600;">
+            {{ e.cargo }}
+          </span>
+        </td>
+        {% if es_admin %}
+        <td style="color:var(--primary);font-family:'Playfair Display',serif;font-size:1rem;">
+          ${{ "{:,.0f}".format(e.salario) }}
+        </td>
+        {% endif %}
+        <td style="color:var(--muted);font-size:.82rem;">{{ e.fecha_contratacion.strftime('%d/%m/%Y') if e.fecha_contratacion else '—' }}</td>
+        {% if es_admin %}
+        <td style="display:flex;gap:8px;">
+          <a href="{{ url_for('editar_empleado', id=e.id) }}" class="btn btn-ghost btn-sm">Editar</a>
+          <form method="POST" action="{{ url_for('eliminar_empleado', id=e.id) }}"
+                onsubmit="return confirm('¿Desactivar a {{ e.nombre }}?');">
+            <button type="submit" class="btn btn-danger btn-sm">Desactivar</button>
+          </form>
+        </td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">◑</div>
+    <p>No hay empleados registrados.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

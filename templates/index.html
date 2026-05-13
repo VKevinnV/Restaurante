@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+  {% if stats.clientes is not none %}
+  <div class="stat-card">
+    <div class="stat-label">Clientes Registrados</div>
+    <div class="stat-number">{{ stats.clientes }}</div>
+  </div>
+  {% endif %}
+  {% if stats.platos is not none %}
+  <div class="stat-card">
+    <div class="stat-label">Platos en Menú</div>
+    <div class="stat-number">{{ stats.platos }}</div>
+  </div>
+  {% endif %}
+  {% if stats.pedidos is not none %}
+  <div class="stat-card">
+    <div class="stat-label">Pedidos Totales</div>
+    <div class="stat-number">{{ stats.pedidos }}</div>
+  </div>
+  {% endif %}
+  {% if stats.empleados is not none %}
+  <div class="stat-card">
+    <div class="stat-label">Empleados Activos</div>
+    <div class="stat-number">{{ stats.empleados }}</div>
+  </div>
+  {% endif %}
+</div>
+
+{% if pedidos_recientes %}
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Pedidos Recientes</span>
+    {% if usuario_actual and usuario_actual.tiene_privilegio('realizar_ventas') %}
+    <a href="{{ url_for('nuevo_pedido') }}" class="btn btn-gold btn-sm">+ Nuevo Pedido</a>
+    {% endif %}
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Cliente</th>
+        <th>Platos</th>
+        <th>Total</th>
+        <th>Fecha</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in pedidos_recientes %}
+      <tr>
+        <td><span class="badge">#{{ p.id }}</span></td>
+        <td>{{ p.cliente.nombre }}</td>
+        <td>{{ p.detalles|length }} plato(s)</td>
+        <td style="color:var(--primary);font-family:'Playfair Display',serif;">
+          ${{ "{:,.0f}".format(p.total) }}
+        </td>
+        <td style="color:var(--muted);font-size:.82rem;">{{ p.fecha.strftime('%d/%m/%Y %H:%M') }}</td>
+        <td>
+          <a href="{{ url_for('detalle_pedido', id=p.id) }}" class="btn btn-ghost btn-sm">Ver</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card">
+  <div class="empty-state">
+    <div class="empty-icon">◎</div>
+    <p>Bienvenido al sistema. Usa el menú lateral para navegar.</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

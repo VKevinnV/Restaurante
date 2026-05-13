@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Editar Empleado{% endblock %}
+{% block page_title %}Editar Empleado{% endblock %}
+{% block topbar_action %}
+  <a href="{{ url_for('empleados') }}" class="btn btn-ghost">← Volver</a>
+{% endblock %}
+
+{% block content %}
+<div class="form-card">
+  <form method="POST">
+    <div class="form-group">
+      <label>Nombre completo</label>
+      <input type="text" name="nombre" value="{{ empleado.nombre }}" required autofocus>
+    </div>
+    <div class="form-group">
+      <label>Cargo</label>
+      <input type="text" name="cargo" value="{{ empleado.cargo }}" required>
+    </div>
+    <div class="form-group">
+      <label>Salario (COP $)</label>
+      <input type="number" name="salario" value="{{ empleado.salario|int }}" min="1" step="1000" required>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:8px;">
+      <button type="submit" class="btn btn-gold">Guardar Cambios</button>
+      <a href="{{ url_for('empleados') }}" class="btn btn-ghost">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

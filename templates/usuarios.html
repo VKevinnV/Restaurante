@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Usuarios{% endblock %}
+{% block page_title %}Gestión de Usuarios{% endblock %}
+{% block topbar_action %}
+  <a href="{{ url_for('nuevo_usuario') }}" class="btn btn-gold">+ Nuevo Usuario</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Usuarios del Sistema</span>
+    <span style="font-size:.82rem;color:var(--muted);">{{ usuarios|length }} usuario(s)</span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Usuario</th>
+        <th>Rol</th>
+        <th>Empleado Vinculado</th>
+        <th>Estado</th>
+        <th>Intentos Fallidos</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in usuarios %}
+      <tr>
+        <td style="color:var(--muted);">{{ u.id }}</td>
+        <td>
+          <strong>{{ u.username }}</strong>
+          {% if u.id == usuario_actual.id %}
+          <span style="font-size:.7rem;color:var(--muted);margin-left:6px;">(tú)</span>
+          {% endif %}
+        </td>
+        <td>
+          {% set rol = u.get_rol_nombre() %}
+          <span style="font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:20px;
+            {% if rol == 'admin' %}background:#fef3e2;color:#b45309;border:1px solid #f6d28a;
+            {% elif rol == 'empleado' %}background:#e8f5e9;color:#2e7d32;border:1px solid #a5d6a7;
+            {% else %}background:var(--primary-light);color:var(--primary);border:1px solid #c8d9f8;{% endif %}">
+            {{ rol|capitalize }}
+          </span>
+        </td>
+        <td style="color:var(--muted);">
+          {{ u.empleado.nombre if u.empleado else '—' }}
+        </td>
+        <td>
+          {% if u.bloqueado %}
+          <span style="background:#fdf0f0;color:#b03030;border:1px solid #f0b8b8;padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:600;">
+            🔒 Bloqueado
+          </span>
+          {% else %}
+          <span style="background:#edfaf3;color:#1d7a47;border:1px solid #b6e8cf;padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:600;">
+            ✓ Activo
+          </span>
+          {% endif %}
+        </td>
+        <td style="text-align:center;">
+          <span style="font-weight:600;{% if u.intentos_fallidos > 0 %}color:#b03030;{% else %}color:var(--muted);{% endif %}">
+            {{ u.intentos_fallidos }}/5
+          </span>
+        </td>
+        <td style="display:flex;gap:6px;flex-wrap:wrap;">
+          {% if u.bloqueado %}
+          <form method="POST" action="{{ url_for('desbloquear_usuario', id=u.id) }}">
+            <button type="submit" class="btn btn-ghost btn-sm" style="color:#2e7d32;border-color:#a5d6a7;">
+              Desbloquear
+            </button>
+          </form>
+          {% endif %}
+          {% if u.id != usuario_actual.id %}
+          <form method="POST" action="{{ url_for('eliminar_usuario', id=u.id) }}"
+                onsubmit="return confirm('¿Eliminar usuario {{ u.username }}?');">
+            <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

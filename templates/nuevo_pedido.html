@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}Nuevo Pedido{% endblock %}
+{% block page_title %}Nuevo Pedido{% endblock %}
+{% block topbar_action %}
+  <a href="{{ url_for('pedidos') }}" class="btn btn-ghost">← Volver</a>
+{% endblock %}
+
+{% block content %}
+<div class="form-card" style="max-width:640px;">
+  <form method="POST" id="pedido-form">
+
+    <div class="form-group">
+      <label>Cliente</label>
+      <select name="cliente_id" required>
+        <option value="">— Seleccionar cliente —</option>
+        {% for c in clientes %}
+        <option value="{{ c.id }}">{{ c.nombre }} · {{ c.telefono }}</option>
+        {% endfor %}
+      </select>
+      {% if not clientes %}
+      <p style="font-size:.78rem; color:#e88080; margin-top:6px;">
+        No hay clientes. <a href="{{ url_for('nuevo_cliente') }}" style="color:var(--primary);">Registra uno primero</a>.
+      </p>
+      {% endif %}
+    </div>
+
+    <div class="form-group">
+      <label>Platos del Pedido</label>
+
+      {% if not platos %}
+      <p style="font-size:.78rem; color:#e88080; margin-top:4px;">
+        No hay platos disponibles. <a href="{{ url_for('nuevo_plato') }}" style="color:var(--primary);">Agrega uno primero</a>.
+      </p>
+      {% else %}
+      <div id="platos-container"></div>
+
+      <button type="button" class="btn btn-ghost btn-sm" onclick="agregarPlato()">
+        + Agregar plato
+      </button>
+
+      <div class="price-preview" style="margin-top:16px;">
+        <span>Total estimado</span>
+        <strong id="total-preview">$0.00</strong>
+      </div>
+      {% endif %}
+    </div>
+
+    <div style="display:flex; gap:12px; margin-top:8px;">
+      <button type="submit" class="btn btn-gold"
+        {% if not clientes or not platos %}disabled style="opacity:.4; cursor:not-allowed;"{% endif %}>
+        Registrar Pedido
+      </button>
+      <a href="{{ url_for('pedidos') }}" class="btn btn-ghost">Cancelar</a>
+    </div>
+
+  </form>
+</div>
+
+<script>
+  const platos = [
+  {% for p in platos %}
+  {"id": {{ p.id }}, "nombre": {{ p.nombre | tojson }}, "precio": {{ p.precio }}},
+  {% endfor %}
+];
+  const precios = {};
+  platos.forEach(p => precios[p.id] = p.precio);
+
+  let contador = 0;
+
+  function agregarPlato() {
+    contador++;
+    const container = document.getElementById('platos-container');
+    const div = document.createElement('div');
+    div.className = 'plato-row';
+    div.id = 'fila-' + contador;
+
+    let opts = platos.map(p =>
+      `<option value="${p.id}" data-precio="${p.precio}">${p.nombre} — $${p.precio.toFixed(2)}</option>`
+    ).join('');
+
+    div.innerHTML = `
+      <select name="plato_id[]" onchange="actualizarTotal()">
+        <option value="">— Seleccionar plato —</option>
+        ${opts}
+      </select>
+      <input type="number" name="cantidad[]" value="1" min="1" placeholder="Cant."
+             oninput="actualizarTotal()" style="text-align:center;">
+      <button type="button" class="remove-plato" onclick="eliminarFila('fila-${contador}')">✕</button>
+    `;
+    container.appendChild(div);
+    actualizarTotal();
+  }
+
+  function eliminarFila(id) {
+    const el = document.getElementById(id);
+    if (el) { el.remove(); actualizarTotal(); }
+  }
+
+  function actualizarTotal() {
+    let total = 0;
+    document.querySelectorAll('.plato-row').forEach(row => {
+      const sel = row.querySelector('select');
+      const cant = parseInt(row.querySelector('input[type=number]').value) || 0;
+      if (sel.value) total += (precios[sel.value] || 0) * cant;
+    });
+    document.getElementById('total-preview').textContent = '$' + total.toFixed(2);
+  }
+
+  document.getElementById('pedido-form').addEventListener('submit', function(e) {
+    const filas = document.querySelectorAll('.plato-row');
+    if (filas.length === 0) {
+      e.preventDefault();
+      alert('Debes agregar al menos un plato al pedido.');
+      return;
+    }
+    let alguno = false;
+    filas.forEach(f => { if (f.querySelector('select').value) alguno = true; });
+    if (!alguno) {
+      e.preventDefault();
+      alert('Selecciona un plato en cada fila o elimina las filas vacías.');
+    }
+  });
+
+  if (platos.length > 0) agregarPlato();
+</script>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Clientes{% endblock %}
+{% block page_title %}Clientes{% endblock %}
+{% block topbar_action %}
+  {% if usuario_actual and usuario_actual.tiene_privilegio('gestionar_clientes') %}
+  <a href="{{ url_for('nuevo_cliente') }}" class="btn btn-gold">+ Nuevo Cliente</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Todos los Clientes</span>
+    <span style="font-size:.82rem;color:var(--muted);">{{ clientes|length }} registrado(s)</span>
+  </div>
+  {% if clientes %}
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Nombre</th>
+        <th>Teléfono</th>
+        <th>Email</th>
+        <th>Pedidos</th>
+        {% if usuario_actual and usuario_actual.tiene_privilegio('eliminar_clientes') %}
+        <th>Acciones</th>
+        {% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in clientes %}
+      <tr>
+        <td style="color:var(--muted);">{{ c.id }}</td>
+        <td><strong>{{ c.nombre }}</strong></td>
+        <td style="color:var(--muted);">{{ c.telefono or '—' }}</td>
+        <td style="color:var(--muted);font-size:.85rem;">{{ c.email or '—' }}</td>
+        <td><span class="badge">{{ c.pedidos|length }}</span></td>
+        {% if usuario_actual and usuario_actual.tiene_privilegio('eliminar_clientes') %}
+        <td>
+          <form method="POST" action="{{ url_for('eliminar_cliente', id=c.id) }}"
+                onsubmit="return confirm('¿Eliminar cliente {{ c.nombre }}?');" style="display:inline;">
+            <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+          </form>
+        </td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">◉</div>
+    <p>No hay clientes registrados.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar Sesión — Kevinn Hernandez</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f6f9; --surface: #fff; --border: #e2e6ed;
+      --primary: #2e6be6; --primary-light: #eef3fd;
+      --text: #1a1f2e; --muted: #7a8499;
+      --error-bg: #fdf0f0; --error-border: #f0b8b8; --error-text: #b03030;
+      --success-bg: #edfaf3; --success-border: #b6e8cf; --success-text: #1d7a47;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-wrap {
+      width: 100%;
+      max-width: 420px;
+    }
+    .brand {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .brand h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: var(--primary);
+    }
+    .brand p {
+      font-size: .8rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 36px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.07);
+    }
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: .85rem;
+      font-weight: 500;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .alert-error   { background: var(--error-bg); border: 1px solid var(--error-border); color: var(--error-text); }
+    .alert-success { background: var(--success-bg); border: 1px solid var(--success-border); color: var(--success-text); }
+    .form-group { margin-bottom: 20px; }
+    label {
+      display: block;
+      font-size: .75rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .95rem;
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color .18s, box-shadow .18s;
+    }
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(46,107,230,.12);
+    }
+    .btn {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 13px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: opacity .18s;
+    }
+    .btn:hover { opacity: .88; }
+    .hint {
+      margin-top: 28px;
+      padding: 16px;
+      background: var(--primary-light);
+      border-radius: 8px;
+      font-size: .8rem;
+      color: var(--primary);
+      line-height: 1.7;
+    }
+    .hint strong { display: block; margin-bottom: 4px; }
+    .hint code {
+      background: rgba(46,107,230,.12);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: .78rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="brand">
+      <h1>Kevinn Hernandez</h1>
+      <p>Sistema de Gestión · Iniciar Sesión</p>
+    </div>
+    <div class="card">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}
+          <div class="alert alert-{{ cat }}">
+            {% if cat == 'success' %}✓{% else %}⚠{% endif %} {{ msg }}
+          </div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="POST">
+        <div class="form-group">
+          <label>Usuario</label>
+          <input type="text" name="username" placeholder="Tu nombre de usuario" autofocus required>
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <input type="password" name="password" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn">Ingresar al Sistema</button>
+      </form>
+
+      <div class="hint">
+        <strong>Usuarios de prueba:</strong>
+        👑 Admin: <code>admin</code> / <code>Admin#2026</code><br>
+        👨‍💼 Empleado: <code>empleado1</code> / <code>Emp#2026</code><br>
+        👁️ Visualizador: <code>viewer1</code> / <code>View#2026</code>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+

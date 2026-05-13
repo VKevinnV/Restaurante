@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Platos{% endblock %}
+{% block page_title %}Platos del Menú{% endblock %}
+{% block topbar_action %}
+  {% if usuario_actual and usuario_actual.tiene_privilegio('gestionar_platos') %}
+  <a href="{{ url_for('nuevo_plato') }}" class="btn btn-gold">+ Nuevo Plato</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Menú del Restaurante</span>
+    <span style="font-size:.82rem;color:var(--muted);">{{ platos|length }} plato(s)</span>
+  </div>
+  {% if platos %}
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Nombre del Plato</th>
+        <th>Categoría</th>
+        <th>Descripción</th>
+        <th>Precio</th>
+        {% if usuario_actual and usuario_actual.tiene_privilegio('gestionar_platos') %}
+        <th>Acciones</th>
+        {% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in platos %}
+      <tr>
+        <td style="color:var(--muted);">{{ p.id }}</td>
+        <td><strong>{{ p.nombre }}</strong></td>
+        <td>
+          {% if p.categoria %}
+          <span style="background:var(--primary-light);color:var(--primary);padding:3px 9px;border-radius:20px;font-size:.75rem;font-weight:600;">
+            {{ p.categoria }}
+          </span>
+          {% else %}—{% endif %}
+        </td>
+        <td style="color:var(--muted);font-size:.85rem;">{{ p.descripcion or '—' }}</td>
+        <td style="color:var(--primary);font-family:'Playfair Display',serif;font-size:1.05rem;">
+          ${{ "{:,.0f}".format(p.precio) }}
+        </td>
+        {% if usuario_actual and usuario_actual.tiene_privilegio('gestionar_platos') %}
+        <td style="display:flex;gap:8px;">
+          <a href="{{ url_for('editar_plato', id=p.id) }}" class="btn btn-ghost btn-sm">Editar</a>
+          <form method="POST" action="{{ url_for('eliminar_plato', id=p.id) }}"
+                onsubmit="return confirm('¿Eliminar plato {{ p.nombre }}?');" style="display:inline;">
+            <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+          </form>
+        </td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">◍</div>
+    <p>No hay platos en el menú.
+      {% if usuario_actual and usuario_actual.tiene_privilegio('gestionar_platos') %}
+      <a href="{{ url_for('nuevo_plato') }}" style="color:var(--primary);">Agrega el primero</a>.
+      {% endif %}
+    </p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

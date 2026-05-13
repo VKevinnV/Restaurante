@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Pedido #{{ pedido.id }}{% endblock %}
+{% block page_title %}Pedido #{{ pedido.id }}{% endblock %}
+{% block topbar_action %}
+  <a href="{{ url_for('pedidos') }}" class="btn btn-ghost">← Volver</a>
+{% endblock %}
+
+{% block content %}
+<div style="max-width:600px; display:flex; flex-direction:column; gap:20px;">
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Información del Pedido</span>
+      <span class="badge">#{{ pedido.id }}</span>
+    </div>
+    <div style="padding:20px 24px; display:flex; flex-direction:column; gap:12px;">
+      <div style="display:flex; justify-content:space-between;">
+        <span style="color:var(--muted); font-size:.85rem;">Cliente</span>
+        <strong>{{ pedido.cliente.nombre }}</strong>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <span style="color:var(--muted); font-size:.85rem;">Teléfono</span>
+        <span>{{ pedido.cliente.telefono }}</span>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <span style="color:var(--muted); font-size:.85rem;">Fecha</span>
+        <span>{{ pedido.fecha.strftime('%d/%m/%Y a las %H:%M') }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Detalle de Platos</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Plato</th>
+          <th>Precio Unitario</th>
+          <th>Cantidad</th>
+          <th>Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in pedido.detalles %}
+        <tr>
+          <td><strong>{{ d.plato.nombre }}</strong></td>
+          <td style="color:var(--muted);">${{ "%.2f"|format(d.plato.precio) }}</td>
+          <td><span class="badge">× {{ d.cantidad }}</span></td>
+          <td style="color:var(--primary); font-family:'Playfair Display',serif;">
+            ${{ "%.2f"|format(d.plato.precio * d.cantidad) }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div style="padding:16px 24px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-weight:600; font-size:.9rem;">Total del Pedido</span>
+      <span style="font-family:'Playfair Display',serif; font-size:1.5rem; color:var(--primary);">
+        ${{ "%.2f"|format(pedido.total) }}
+      </span>
+    </div>
+  </div>
+
+  <form method="POST" action="{{ url_for('eliminar_pedido', id=pedido.id) }}"
+        onsubmit="return confirm('¿Eliminar este pedido permanentemente?');">
+    <button type="submit" class="btn btn-danger">Eliminar Pedido</button>
+  </form>
+</div>
+{% endblock %}

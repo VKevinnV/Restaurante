@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Pedidos{% endblock %}
+{% block page_title %}Pedidos{% endblock %}
+{% block topbar_action %}
+  <a href="{{ url_for('nuevo_pedido') }}" class="btn btn-gold">+ Nuevo Pedido</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Todos los Pedidos</span>
+    <span style="font-size:.82rem;color:var(--muted);">{{ pedidos|length }} pedido(s)</span>
+  </div>
+  {% if pedidos %}
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Cliente</th>
+        <th>Platos</th>
+        <th>Total</th>
+        <th>Fecha</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in pedidos %}
+      <tr>
+        <td><span class="badge">#{{ p.id }}</span></td>
+        <td><strong>{{ p.cliente.nombre }}</strong></td>
+        <td style="color:var(--muted);">{{ p.detalles|length }} plato(s)</td>
+        <td style="color:var(--primary); font-family:'Playfair Display',serif; font-size:1.05rem;">
+          ${{ "%.2f"|format(p.total) }}
+        </td>
+        <td style="color:var(--muted); font-size:.82rem;">{{ p.fecha.strftime('%d/%m/%Y %H:%M') }}</td>
+        <td style="display:flex; gap:8px;">
+          <a href="{{ url_for('detalle_pedido', id=p.id) }}" class="btn btn-ghost btn-sm">Ver</a>
+          <form method="POST" action="{{ url_for('eliminar_pedido', id=p.id) }}"
+                onsubmit="return confirm('¿Eliminar este pedido?');">
+            <button type="submit" class="btn btn-danger btn-sm">✕</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">◎</div>
+    <p>No hay pedidos registrados. <a href="{{ url_for('nuevo_pedido') }}" style="color:var(--primary);">Crea el primero</a>.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
